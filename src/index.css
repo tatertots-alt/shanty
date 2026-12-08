@@ -1,0 +1,413 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --slate: #2F4454;           /* main page background, large surfaces */
+  --plum-black: #2E151B;      /* deepest shade: footer, modals, text on pink buttons */
+  --pink: #DA7B93;            /* primary accent: buttons, links, highlights, active tab */
+  --teal: #376E6F;            /* secondary accent: charts, icons, borders, safe states */
+  --forest: #1C3334;          /* card surfaces, input fields, navbar */
+  --text: #F4EEF0;            /* near-white text derived from the palette's light tint */
+  --text-muted: #A9B8BE;      /* muted text derived from slate */
+
+  /* Derived palette tokens */
+  --slate-lightened: #5B7A8C;
+  --risk-low: #4FA3A0;
+  --risk-medium: #E3B778;
+  --risk-high: #E85D7F;
+  --risk-uncertain: #A9B8BE;
+
+  --card-surface: rgba(28, 51, 52, 0.90);
+  --card-border: rgba(218, 123, 147, 0.2);
+  --card-shadow: 0 20px 44px -16px rgba(46, 21, 27, 0.55);
+  --gridline: rgba(255, 255, 255, 0.08);
+}
+
+@layer base {
+  html {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 16px;
+    scroll-behavior: smooth;
+    background-color: var(--slate);
+    color: var(--text);
+  }
+
+  body {
+    background: linear-gradient(180deg, var(--slate) 0%, var(--forest) 100%);
+    color: var(--text);
+    min-height: 100dvh;
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  ::selection {
+    background-color: rgba(218, 123, 147, 0.35);
+    color: var(--text);
+  }
+
+  .font-display {
+    font-family: 'Barlow Condensed', 'Inter', sans-serif;
+  }
+
+  .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+}
+
+/* Standard card surface using --forest without backdrop-filter (keeps WebGL 60fps smooth) */
+.tl-card {
+  background-color: var(--card-surface);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--card-shadow);
+}
+
+/* Subtle slowly rotating glowing gradient border accent for key cards */
+.tl-glow-border {
+  position: relative;
+}
+
+.tl-glow-border::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--tl-angle, 0deg),
+    rgba(218, 123, 147, 0.45),
+    rgba(55, 110, 111, 0.35),
+    rgba(46, 21, 27, 0.25),
+    rgba(79, 163, 160, 0.45),
+    rgba(218, 123, 147, 0.45)
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0.72;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tl-glow-border::after {
+    animation: tl-spin-border 14s linear infinite;
+  }
+}
+
+@media (hover: none), (max-width: 767px) {
+  .tl-card {
+    box-shadow: 0 12px 26px -12px rgba(46, 21, 27, 0.45);
+  }
+  .tl-film-grain {
+    animation: none;
+  }
+}
+
+@property --tl-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes tl-spin-border {
+  to {
+    --tl-angle: 360deg;
+  }
+}
+
+/* Interactive mouse-tracking spotlight surface (desktop pointer only) */
+.spotlight-card {
+  position: relative;
+  --mx: 50%;
+  --my: 50%;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .spotlight-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 240ms ease;
+    background: radial-gradient(
+      460px circle at var(--mx) var(--my),
+      rgba(218, 123, 147, 0.14),
+      rgba(55, 110, 111, 0.1) 45%,
+      transparent 75%
+    );
+  }
+
+  .spotlight-card:hover::before {
+    opacity: 1;
+  }
+}
+
+/* Primary button: --pink bg, --plum-black text, pink hover glow */
+.tl-btn-primary {
+  background-color: var(--pink);
+  color: var(--plum-black);
+  min-height: 44px;
+  touch-action: manipulation;
+  transition: transform 160ms ease, box-shadow 200ms ease, filter 200ms ease;
+}
+
+.tl-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.06);
+  box-shadow: 0 0 24px rgba(218, 123, 147, 0.45);
+}
+
+/* Secondary button: transparent with --teal border, hover fill --teal */
+.tl-btn-secondary {
+  background-color: transparent;
+  border: 1px solid var(--teal);
+  color: var(--text);
+  min-height: 44px;
+  touch-action: manipulation;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+
+.tl-btn-secondary:hover:not(:disabled) {
+  background-color: var(--teal);
+}
+
+/* Inputs: --forest bg with --teal border, turns --pink on focus */
+.tl-input {
+  background-color: var(--forest);
+  border: 1px solid var(--teal);
+  color: var(--text);
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.tl-input::placeholder {
+  color: var(--text-muted);
+}
+
+.tl-input:focus {
+  outline: none;
+  border-color: var(--pink);
+  box-shadow: 0 0 0 3px rgba(218, 123, 147, 0.24);
+}
+
+/* Retractable accordion cards: --forest surface, --teal border -> --pink on hover/open + soft glow */
+.tl-accordion-card {
+  background-color: rgba(28, 51, 52, 0.94);
+  border: 1px solid var(--teal);
+  box-shadow: var(--card-shadow);
+  transition: border-color 200ms ease, box-shadow 300ms ease;
+}
+
+.tl-accordion-card:hover,
+.tl-accordion-card[data-open='true'] {
+  border-color: var(--pink);
+}
+
+.tl-accordion-card[data-open='true'] {
+  box-shadow: 0 0 28px -6px rgba(218, 123, 147, 0.28), var(--card-shadow);
+}
+
+/* Scan line sweep inside the input box during Analyze */
+@keyframes tl-scan-sweep {
+  0% {
+    transform: translate3d(0, -100%, 0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, 310%, 0);
+    opacity: 0;
+  }
+}
+
+.tl-scan-beam {
+  will-change: transform, opacity;
+  animation: tl-scan-sweep 1.25s cubic-bezier(0.35, 0, 0.25, 1) infinite;
+}
+
+/* 4% film grain texture overlay (SVG fractal noise data URI, zero network requests) */
+.tl-film-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  opacity: 0.04;
+  animation: tl-grain-shift 6s steps(4) infinite;
+}
+
+@keyframes tl-grain-shift {
+  0% { transform: translate3d(0, 0, 0); }
+  25% { transform: translate3d(-1.5%, 1%, 0); }
+  50% { transform: translate3d(1%, -1.5%, 0); }
+  75% { transform: translate3d(-1%, -1%, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+/* Horizontal threat feed marquee */
+@keyframes tl-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.tl-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: tl-marquee 38s linear infinite;
+}
+
+.tl-marquee-group:hover .tl-marquee-track,
+.tl-marquee-group:focus-within .tl-marquee-track {
+  animation-play-state: paused;
+}
+
+/* Safe-area spacing utilities for notched phones */
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
+/* Hide scrollbars on swipeable mobile tab strip while preserving scroll */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Organic floating metaball drift keyframes (Canvas fallback & mobile) */
+@keyframes blob-drift-a {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(28px, -22px, 0) scale(1.07);
+  }
+}
+
+@keyframes blob-drift-b {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-32px, 24px, 0) scale(0.95);
+  }
+}
+
+@keyframes blob-drift-c {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(20px, 26px, 0) scale(1.05);
+  }
+}
+
+.animate-blob-a {
+  animation: blob-drift-a 16s ease-in-out infinite;
+}
+
+.animate-blob-b {
+  animation: blob-drift-b 19s ease-in-out infinite;
+}
+
+.animate-blob-c {
+  animation: blob-drift-c 22s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .spotlight-card::before,
+  .tl-film-grain,
+  .tl-scan-beam {
+    display: none;
+    animation: none;
+  }
+  .tl-glow-border::after {
+    animation: none;
+  }
+  .tl-marquee-track {
+    animation: none;
+    flex-wrap: wrap;
+    width: auto;
+  }
+  .animate-blob-a,
+  .animate-blob-b,
+  .animate-blob-c {
+    animation: none;
+  }
+}
+
+/* Clean printable summary stylesheet for "Download report" */
+@media print {
+  @page {
+    margin: 16mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+    min-height: auto !important;
+  }
+
+  header,
+  footer,
+  nav,
+  .no-print,
+  .tl-film-grain,
+  canvas {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .tl-card,
+  .tl-accordion-card {
+    background: #ffffff !important;
+    color: #111827 !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+
+  .tl-card *,
+  .tl-accordion-card * {
+    color: #111827 !important;
+  }
+}
+
+.print-only {
+  display: none;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--forest);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--slate);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--teal);
+}
